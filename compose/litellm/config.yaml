@@ -1,0 +1,86 @@
+# LiteLLM Proxy — multi-model routing for the local AI lab.
+# Models marked ollama/* expect a host Ollama/MLX OpenAI-compatible server.
+# Replace model names with whatever you pull locally (e.g. llama3.2, qwen2.5, nomic-embed-text).
+
+model_list:
+  # Fast chat model (quantized local)
+  - model_name: fast
+    litellm_params:
+      model: ollama/llama3.2:3b
+      api_base: os.environ/OLLAMA_BASE_URL
+      timeout: 60
+      max_retries: 2
+
+  # Reasoning / heavier local model
+  - model_name: reasoning
+    litellm_params:
+      model: ollama/qwen2.5:14b
+      api_base: os.environ/OLLAMA_BASE_URL
+      timeout: 180
+      max_retries: 1
+
+  # Embeddings for RAG
+  - model_name: embedding
+    litellm_params:
+      model: ollama/nomic-embed-text
+      api_base: os.environ/OLLAMA_BASE_URL
+      timeout: 60
+      max_retries: 2
+
+  # Cloud fallback (only used when OPENAI_API_KEY is set)
+  - model_name: cloud-fallback
+    litellm_params:
+      model: openai/gpt-4o-mini
+      api_key: os.environ/OPENAI_API_KEY
+      api_base: os.environ/OPENAI_API_BASE
+      timeout: 60
+      max_retries: 2
+
+  # Alias used by agents / notebooks
+  - model_name: lab-default
+    litellm_params:
+      model: ollama/llama3.2:3b
+      api_base: os.environ/OLLAMA_BASE_URL
+      timeout: 60
+
+router_settings:
+  routing_strategy: simple-shuffle
+  num_retries: 2
+  timeout: 90
+  retry_after: 5
+  allowed_fails: 3
+  cooldown_time: 30
+  fallbacks:
+    - fast: [cloud-fallback]
+    - reasoning: [fast, cloud-fallback]
+    - lab-default: [fast, cloud-fallback]
+  context_window_fallbacks:
+    - reasoning: [fast]
+  enable_pre_call_checks: true
+
+litellm_settings:
+  drop_params: true
+  set_verbose: false
+  request_timeout: 90
+  cache: true
+  cache_params:
+    type: redis
+    host: os.environ/REDIS_HOST
+    port: os.environ/REDIS_PORT
+    password: os.environ/REDIS_PASSWORD
+    ttl: 600
+  success_callback: ["langfuse"]
+  failure_callback: ["langfuse"]
+  # Expose Prometheus metrics for SRE dashboards
+  callbacks: ["prometheus"]
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  # Soft rate limits for lab use (tune in Week 1)
+  max_parallel_requests: 32
+  global_max_parallel_requests: 64
+  infer_model_from_keys: false
+  disable_spend_logs: false
+  disable_reset_budget: false
+  # Health endpoints used by Compose / K8s probes
+  alerting: []

@@ -1,0 +1,61 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.env
+.python-version
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Node / tooling
+node_modules/
+.npm/
+
+# Secrets & local overrides
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+secrets/
+# Ignore real secret overlays people may add locally; keep checked-in templates
+**/secrets.local.yaml
+**/sealed-secrets.yaml
+
+# Docker / Compose local state
+compose/.env
+compose/data/
+
+# MkDocs
+site/
+.cache/
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs & temp
+*.log
+tmp/
+temp/
+.coverage
+htmlcov/
+
+# Jupyter / notebooks artifacts
+notebooks/.local/
+*.parquet
+
+# Promptfoo
+evals/results/
+evals/.promptfoo/

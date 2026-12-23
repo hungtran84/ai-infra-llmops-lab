@@ -1,0 +1,27 @@
+# Sample Gateway API HTTPRoute for LLM inference traffic.
+# Requires a Gateway (e.g. envoy / cilium / nginx gateway) named lab-gateway.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: litellm
+  labels:
+    app.kubernetes.io/name: litellm
+    app.kubernetes.io/component: ai-gateway
+spec:
+  parentRefs:
+    - name: lab-gateway
+      namespace: gateway-system
+      sectionName: https
+  hostnames:
+    - litellm.ai-lab.example.local
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: litellm
+          port: 4000
+          weight: 100
+      timeouts:
+        request: 120s

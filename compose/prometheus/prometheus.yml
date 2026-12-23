@@ -1,0 +1,21 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    lab: ai-infra-llmops
+    env: local
+
+scrape_configs:
+  - job_name: litellm
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - litellm:4000
+        labels:
+          service: litellm-proxy
+          layer: ai-gateway
+
+  - job_name: prometheus
+    static_configs:
+      - targets:
+          - localhost:9090
