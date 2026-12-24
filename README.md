@@ -73,11 +73,18 @@ make validate
 
 # 6) Stop
 make down
+
+# 7) Free Mac resources when pausing the lab (keeps volumes, compose/.env, Ollama models)
+make suspend              # alias: make stop
+make suspend STOP_ORBSTACK=0   # keep OrbStack running
+make resume               # start OrbStack, Ollama, and the lab stack again
 ```
 
 | Target | Purpose |
 |--------|---------|
 | `make up` / `make down` | Start / stop Compose stack |
+| `make suspend` / `make stop` | Suspend Compose stack, unload/stop Ollama, stop OrbStack (data preserved) |
+| `make resume` | Start OrbStack, Ollama, and the Compose stack again |
 | `make docs-serve` / `make docs-build` | MkDocs Material |
 | `make validate` | YAML + notebooks + `mkdocs build --strict` |
 | `make evals-run` | Promptfoo against LiteLLM |
@@ -100,7 +107,7 @@ docs/             MkDocs Material (weeks 1–6 roadmap, runbooks, GitHub sync)
 notebooks/        TTFT benchmark + hybrid RAG
 evals/            Promptfoo starter suite
 .github/workflows GitHub Pages deploy (after GitHub sync)
-scripts/          validate.sh
+scripts/          validate.sh, lab-power.sh (suspend / resume)
 ```
 
 ## Roadmap (6 weeks)

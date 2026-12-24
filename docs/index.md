@@ -105,6 +105,21 @@ make validate
 | Grafana | http://localhost:3001 |
 | PostgreSQL | localhost:5432 |
 
+## Pausing the lab (free host resources)
+
+When you are not using the lab, suspend its components to free CPU and RAM on your MacBook:
+
+```bash
+make suspend                 # alias: make stop
+make suspend STOP_ORBSTACK=0 # keep OrbStack running (e.g. other containers in use)
+make suspend STOP_OLLAMA=0   # keep the Ollama server running
+make resume                  # bring everything back
+```
+
+- `make suspend` / `make stop` stops the Docker Compose lab stack (`docker compose down`, volumes kept), unloads any Ollama models from RAM and stops the Ollama server, then stops OrbStack (macOS). It is idempotent and never deletes Docker volumes, `compose/.env`, or downloaded Ollama models.
+- `make resume` starts OrbStack (if installed and Docker is not reachable), starts Ollama (if installed and its API is not reachable), then runs `make up` and shows `make ps`.
+- `make down` only stops the Compose stack; use `make down-volumes` only when you intentionally want to delete the lab's persistent data.
+
 ## Sync to GitHub
 
 This repo uses **100% standard Git** (no proprietary lock-in). When you are ready to mirror to GitHub (`hungtran84`) and enable GitHub Pages for MkDocs, follow the [sync guide](guides/github-sync.md).

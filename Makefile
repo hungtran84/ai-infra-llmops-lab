@@ -3,7 +3,8 @@ COMPOSE_ENV  := compose/.env
 DOCS_VENV    := .venv-docs
 
 .PHONY: help up down logs ps restart validate docs-serve docs-build docs-clean \
-	env notebooks-install evals-run k8s-validate
+	env notebooks-install evals-run k8s-validate \
+	suspend stop resume
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -30,6 +31,14 @@ ps: ## Show Compose service status
 
 restart: ## Restart all Compose services
 	docker compose -f $(COMPOSE_FILE) --env-file $(COMPOSE_ENV) restart
+
+suspend: ## Suspend lab: stop Compose (keep volumes), Ollama, OrbStack to free resources
+	@./scripts/lab-power.sh suspend
+
+stop: suspend ## Alias for suspend
+
+resume: ## Resume lab: start OrbStack, Ollama, and the Compose stack
+	@./scripts/lab-power.sh resume
 
 validate: ## Validate YAML configs, notebooks, and MkDocs build
 	@./scripts/validate.sh
