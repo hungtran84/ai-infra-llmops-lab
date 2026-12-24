@@ -80,6 +80,11 @@ make suspend STOP_ORBSTACK=0   # keep OrbStack running
 make resume               # start OrbStack, Ollama, and the lab stack again
 ```
 
+Demo videos (English narration and subtitles, recorded from real runs), playable inline on the docs site:
+
+- [`make suspend` demo](https://hungtran84.github.io/ai-infra-llmops-lab/#demo-videos) ([MP4 in this repo](docs/assets/videos/make-suspend-demo.mp4))
+- [`make resume` demo](https://hungtran84.github.io/ai-infra-llmops-lab/#demo-videos) ([MP4 in this repo](docs/assets/videos/make-resume-demo.mp4))
+
 | Target | Purpose |
 |--------|---------|
 | `make up` / `make down` | Start / stop Compose stack |

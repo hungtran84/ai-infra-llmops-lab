@@ -120,6 +120,24 @@ make resume                  # bring everything back
 - `make resume` starts OrbStack (if installed and Docker is not reachable), starts Ollama (if installed and its API is not reachable), then runs `make up` and shows `make ps`.
 - `make down` only stops the Compose stack; use `make down-volumes` only when you intentionally want to delete the lab's persistent data.
 
+### Demo videos
+
+Both recordings below come from real runs on the MacBook, with English narration and burned-in subtitles.
+
+**`make suspend`**: checks the running lab, suspends the Compose stack, Ollama and OrbStack, then confirms volumes, `compose/.env` and Ollama models are preserved.
+
+<figure markdown="span">
+<video controls playsinline preload="metadata" width="100%" style="max-width: 820px; border-radius: 8px;"><source src="assets/videos/make-suspend-demo.mp4" type="video/mp4">Your browser does not support the video tag. <a href="assets/videos/make-suspend-demo.mp4">Download the make suspend demo</a>.</video>
+<figcaption><code>make suspend</code> demo (about 35 seconds)</figcaption>
+</figure>
+
+**`make resume`**: checks the suspended lab, brings back OrbStack, Ollama and the Compose stack, then confirms the services are up again.
+
+<figure markdown="span">
+<video controls playsinline preload="metadata" width="100%" style="max-width: 820px; border-radius: 8px;"><source src="assets/videos/make-resume-demo.mp4" type="video/mp4">Your browser does not support the video tag. <a href="assets/videos/make-resume-demo.mp4">Download the make resume demo</a>.</video>
+<figcaption><code>make resume</code> demo (about 30 seconds)</figcaption>
+</figure>
+
 ## Sync to GitHub
 
 This repo uses **100% standard Git** (no proprietary lock-in). When you are ready to mirror to GitHub (`hungtran84`) and enable GitHub Pages for MkDocs, follow the [sync guide](guides/github-sync.md).

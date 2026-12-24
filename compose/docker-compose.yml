@@ -90,6 +90,10 @@ services:
       ENCRYPTION_KEY: ${LANGFUSE_ENCRYPTION_KEY}
       TELEMETRY_ENABLED: "false"
       LANGFUSE_ENABLE_EXPERIMENTAL_FEATURES: "false"
+      # Next.js standalone binds to $HOSTNAME, which Docker sets to the container
+      # ID (container IP only). Bind all interfaces so the healthcheck can reach
+      # http://127.0.0.1:3000 inside the container.
+      HOSTNAME: "0.0.0.0"
     ports:
       - "${LANGFUSE_PORT:-3000}:3000"
     healthcheck:
