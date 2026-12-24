@@ -137,7 +137,21 @@ stop_ollama() {
       pgrep -x Ollama >/dev/null 2>&1 || break
       sleep 1
     done
-    note "Ollama: quit Ollama.app"
+    # AppleScript quit can be refused (e.g. "User canceled" / no Automation
+    # permission); fall back to SIGTERM on the menu bar app itself, otherwise
+    # the app just relaunches the server that step 4 stops.
+    if pgrep -x Ollama >/dev/null 2>&1; then
+      pkill -TERM -x Ollama >/dev/null 2>&1 || true
+      for i in $(seq 1 10); do
+        pgrep -x Ollama >/dev/null 2>&1 || break
+        sleep 1
+      done
+    fi
+    if pgrep -x Ollama >/dev/null 2>&1; then
+      note "Ollama: could not quit Ollama.app"
+    else
+      note "Ollama: quit Ollama.app"
+    fi
   fi
 
   # 4) Standalone background 'ollama serve'
