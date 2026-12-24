@@ -63,6 +63,24 @@ flowchart TB
 
 Layer details: [Architecture overview](architecture/overview.md).
 
+## Diagrams
+
+Hand-drawn diagrams generated with [Sketchy](https://github.com/ddkbs/sketchy). Sources: [`architecture.sketchy.txt`](assets/diagrams/architecture.sketchy.txt), [`request-and-ops-flow.sketchy.txt`](assets/diagrams/request-and-ops-flow.sketchy.txt).
+
+### System architecture
+
+![AI Infra & LLMOps Lab — System Architecture](assets/diagrams/architecture.png)
+
+Clients (notebooks, Promptfoo, n8n, OpenClaw) call the **LiteLLM Proxy** (`:4000`), which uses the **Redis** cache (`:6379`) and routes to **Ollama** on the macOS host (`:11434`, `llama3.2:3b`, `nomic-embed-text`) with a cloud fallback. Traces go to **Langfuse** (`:3000`) stored in **PostgreSQL + pgvector** (`:5432`); metrics are scraped by **Prometheus** (`:9090`) and shown in **Grafana** (`:3001`). The dashed path marks promotion to the IT Lab Kubernetes cluster via `k8s/overlays/it-lab`.
+
+### Request, observability & power lifecycle flow
+
+![Request, Observability & Power Lifecycle Flow](assets/diagrams/request-and-ops-flow.png)
+
+1. **Inference & cache path**: a client request hits LiteLLM, which looks up Redis. On a cache hit the cached response is returned; on a miss LiteLLM calls Ollama, stores the result in Redis, and returns it.
+2. **Telemetry & evals** (dashed): LiteLLM sends traces to Langfuse (persisted in PostgreSQL + pgvector); Prometheus scrapes service metrics and Grafana visualizes them.
+3. **MacBook power lifecycle**: `make suspend` brings the Compose stack down (volumes kept), unloads and stops Ollama, then stops OrbStack; `make resume` starts OrbStack, then Ollama, then the Compose stack (`make up`).
+
 ## 6-week roadmap
 
 | Week | Theme | Primary deliverable |

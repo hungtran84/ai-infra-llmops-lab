@@ -1,0 +1,46 @@
+title AI Infra & LLMOps Lab — System Architecture
+subtitle MacBook: Docker Compose (OrbStack) + Ollama on macOS host
+dir right
+
+group clients Clients & callers
+nb Notebooks in clients
+pf Promptfoo evals in clients
+n8n n8n workflows :5678 in clients
+oc OpenClaw + MCP in clients
+
+group gw AI Gateway
+ll LiteLLM Proxy :4000 in gw @server
+rd Redis cache :6379 (cylinder) in gw
+
+group serve Model serving (macOS host)
+ol Ollama :11434 @server in serve
+lm llama3.2:3b chat in serve
+em nomic-embed-text in serve
+cf Cloud fallback !muted in serve
+
+group obs Observability & traces
+lf Langfuse :3000 in obs
+pg PostgreSQL + pgvector :5432 (cylinder) in obs
+pr Prometheus :9090 in obs
+gr Grafana :3001 in obs
+
+group k8s Promotion target
+k8 IT Lab Kubernetes in k8s
+ov k8s/overlays/it-lab !muted in k8s
+
+nb -> ll virtual key
+pf -> ll eval runs
+n8n -> ll embed + RAG
+oc -> ll chat
+ll -> rd cache lookup
+ll -> ol host.docker.internal
+ol -> lm
+ol -> em
+ll --> cf on failure
+ll --> lf traces
+lf -> pg store
+n8n --> pg RAG upsert
+ll --> pr /metrics
+pr -> gr dashboards
+ll --> k8 promote
+k8 -> ov

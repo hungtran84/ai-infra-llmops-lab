@@ -1,0 +1,46 @@
+title Request, Observability & Power Lifecycle Flow
+subtitle Inference and cache path, telemetry and evals, MacBook suspend / resume
+dir right
+
+group infer 1. Inference & cache path
+cl Client / n8n / Promptfoo in infer
+ll LiteLLM Proxy :4000 in infer @server
+rd Redis cache :6379 (cylinder) in infer
+hit Cache hit: fast response !accent in infer
+ol Ollama :11434 in infer @server
+ret Cache & return response !accent in infer
+
+group tele 2. Telemetry & evals
+ll2 LiteLLM Proxy :4000 in tele
+lf Langfuse :3000 in tele
+pg PostgreSQL + pgvector :5432 (cylinder) in tele
+svc Lab services in tele
+pr Prometheus :9090 in tele
+gr Grafana :3001 in tele
+
+group power 3. MacBook power lifecycle
+sus make suspend / stop in power
+sd Compose down, keep volumes in power
+os Ollama unload + stop in power
+ob OrbStack stop in power
+res make resume in power
+ob2 OrbStack start in power
+ol2 Ollama start in power
+up Compose up (make up) in power
+
+cl -> ll request
+ll -> rd lookup
+rd -> hit hit
+rd -> ol miss
+ol -> ret store
+ll2 --> lf traces
+lf -> pg store
+svc --> pr scrape
+pr -> gr dashboards
+sus -> sd
+sd -> os
+os -> ob
+res -> ob2
+ob2 -> ol2
+ol2 -> up
+sus <-> res pause / bring back
